@@ -2,9 +2,18 @@ import os
 from typing import List
 from langchain_community.document_loaders import PyPDFLoader, DirectoryLoader, TextLoader
 from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain_community.vectorstores import Chroma
+try:
+    from langchain_community.vectorstores import Chroma
+    CHROMA_AVAILABLE = True
+except ImportError:
+    CHROMA_AVAILABLE = False
+
 from langchain_openai import OpenAIEmbeddings
-from langchain_community.embeddings import SentenceTransformerEmbeddings
+try:
+    from langchain_community.embeddings import SentenceTransformerEmbeddings
+except ImportError:
+    SentenceTransformerEmbeddings = None
+
 from app.config import settings
 import logging
 
@@ -14,6 +23,10 @@ def ingest_documents():
     """
     Ingest PDFs from the knowledge base directory into ChromaDB.
     """
+    if not CHROMA_AVAILABLE:
+        logger.error("ChromaDB not available. Skipping ingestion.")
+        return
+
     if not os.path.exists(settings.KNOWLEDGE_BASE_PATH):
         os.makedirs(settings.KNOWLEDGE_BASE_PATH)
         logger.warning(f"Created empty knowledge base at {settings.KNOWLEDGE_BASE_PATH}")
@@ -50,9 +63,12 @@ def ingest_documents():
     # Using OpenAI for quality, can switch to SentenceTransformer for local
     if settings.OPENAI_API_KEY:
         embeddings = OpenAIEmbeddings()
-    else:
+    elif SentenceTransformerEmbeddings:
         logger.info("Using local embeddings (SentenceTransformer)")
         embeddings = SentenceTransformerEmbeddings(model_name="all-MiniLM-L6-v2")
+    else:
+        logger.error("No embedding model available.")
+        return
 
     # Store in Chroma
     logger.info("Creating vector store...")
@@ -66,4 +82,3 @@ def ingest_documents():
 
 if __name__ == "__main__":
     ingest_documents()
-

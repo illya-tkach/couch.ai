@@ -1,7 +1,7 @@
 from langchain.tools import tool
 from app.rag.retriever import get_retriever
-from langchain_openai import ChatOpenAI
-from langchain.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_anthropic import ChatAnthropic
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from app.config import settings
 
 @tool
@@ -12,7 +12,7 @@ def consult_guidelines(query: str) -> str:
     """
     retriever = get_retriever(k=3)
     if not retriever:
-        return "Knowledge base is not available."
+        return "Knowledge base is not available (RAG disabled due to missing vector store)."
         
     docs = retriever.get_relevant_documents(query)
     if not docs:
@@ -21,11 +21,19 @@ def consult_guidelines(query: str) -> str:
     return "\n\n".join([f"Source: {d.metadata.get('source', 'Unknown')}\nContent: {d.page_content}" for d in docs])
 
 def get_researcher_agent():
-    llm = ChatOpenAI(
-        model="gpt-4-turbo-preview", 
-        temperature=0.2, # Lower temperature for factual accuracy
-        api_key=settings.OPENAI_API_KEY
-    )
+    if settings.ANTHROPIC_API_KEY:
+        llm = ChatAnthropic(
+            model=settings.MODEL_NAME,
+            temperature=0.2,
+            api_key=settings.ANTHROPIC_API_KEY
+        )
+    else:
+        from langchain_openai import ChatOpenAI
+        llm = ChatOpenAI(
+            model="gpt-4-turbo-preview", 
+            temperature=0.2, 
+            api_key=settings.OPENAI_API_KEY
+        )
     
     tools = [consult_guidelines]
     llm_with_tools = llm.bind_tools(tools)
@@ -41,4 +49,3 @@ def get_researcher_agent():
     ])
     
     return prompt | llm_with_tools
-

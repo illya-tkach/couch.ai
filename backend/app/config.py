@@ -12,12 +12,15 @@ class Settings:
     ANTHROPIC_API_KEY: str = os.getenv("ANTHROPIC_API_KEY", "")
     OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
     
+    # AI Configuration
+    MODEL_NAME: str = os.getenv("MODEL_NAME", "claude-haiku-4-5")
+    
     # Server
     HOST: str = os.getenv("HOST", "0.0.0.0")
     PORT: int = int(os.getenv("PORT", "8000"))
     CORS_ORIGINS: List[str] = os.getenv(
         "CORS_ORIGINS", 
-        "http://localhost:19006,http://localhost:8081"
+        "*"
     ).split(",")
     
     # Vector Store

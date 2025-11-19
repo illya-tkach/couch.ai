@@ -3,7 +3,7 @@ from typing import TypedDict, Annotated, Sequence
 import operator
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, ToolMessage
 from langgraph.graph import StateGraph, END
-from langgraph.prebuilt import ToolExecutor
+from langgraph.prebuilt import ToolNode
 
 from app.agents.researcher import get_researcher_agent, consult_guidelines
 from app.agents.coach import get_coach_agent
@@ -25,7 +25,6 @@ tools = [
     calculate_1rm, calculate_target_heart_rate, calculate_bmi,
     search_food_database, calculate_bmr
 ]
-tool_executor = ToolExecutor(tools)
 
 # Define Nodes
 def run_agent(agent, state, name):
@@ -49,27 +48,6 @@ async def critic_node(state):
     agent = get_critic_agent()
     return run_agent(agent, state, "Critic")
 
-def tool_node(state):
-    """Executes tools requested by the last message"""
-    messages = state['messages']
-    last_message = messages[-1]
-    
-    # This simple tool node implementation assumes the last message is an AI message with tool calls
-    # In a real production system, we'd handle multiple tool calls more robustly
-    if not hasattr(last_message, 'tool_calls') or not last_message.tool_calls:
-        return {"messages": []}
-        
-    outputs = []
-    for tool_call in last_message.tool_calls:
-        action = ToolExecutor(tools).invoke(tool_call)
-        outputs.append(
-            ToolMessage(
-                content=str(action), 
-                name=tool_call['name'], 
-                tool_call_id=tool_call['id']
-            )
-        )
-    return {"messages": outputs}
 
 # Edge Logic
 def router(state):
@@ -95,7 +73,7 @@ workflow.add_node("Dr. Science", dr_science_node)
 workflow.add_node("Coach Carter", coach_node)
 workflow.add_node("Nutritionist", nutritionist_node)
 workflow.add_node("Critic", critic_node)
-workflow.add_node("Tools", tool_node)
+workflow.add_node("Tools", ToolNode(tools))
 
 # Orchestration Flow
 workflow.set_entry_point("Dr. Science")

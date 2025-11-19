@@ -1,13 +1,21 @@
-from langchain_openai import ChatOpenAI
-from langchain.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_anthropic import ChatAnthropic
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from app.config import settings
 
 def get_critic_agent():
-    llm = ChatOpenAI(
-        model="gpt-4-turbo-preview", 
-        temperature=0.5,
-        api_key=settings.OPENAI_API_KEY
-    )
+    if settings.ANTHROPIC_API_KEY:
+        llm = ChatAnthropic(
+            model=settings.MODEL_NAME,
+            temperature=0.5,
+            api_key=settings.ANTHROPIC_API_KEY
+        )
+    else:
+        from langchain_openai import ChatOpenAI
+        llm = ChatOpenAI(
+            model="gpt-4-turbo-preview", 
+            temperature=0.5,
+            api_key=settings.OPENAI_API_KEY
+        )
     
     prompt = ChatPromptTemplate.from_messages([
         ("system", """You are The Critic, a safety and quality assurance agent.
@@ -23,4 +31,3 @@ def get_critic_agent():
     ])
     
     return prompt | llm
-

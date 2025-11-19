@@ -1,7 +1,54 @@
-# ... existing imports ...
+from langchain_core.tools import tool
 from typing import List, Dict
 
-# ... existing tools ...
+@tool
+def calculate_1rm(weight: float, reps: int) -> float:
+    """
+    Calculate One Rep Max (1RM) using the Epley formula.
+    
+    Args:
+        weight: Weight lifted in kg or lbs
+        reps: Number of repetitions performed
+    """
+    if reps == 1:
+        return weight
+    return weight * (1 + (reps / 30))
+
+@tool
+def calculate_target_heart_rate(age: int, intensity: str = "moderate") -> str:
+    """
+    Calculate target heart rate zone based on age and intensity.
+    
+    Args:
+        age: Age of the person
+        intensity: "light", "moderate", or "vigorous"
+    """
+    max_hr = 220 - age
+    
+    zones = {
+        "light": (0.57, 0.63),
+        "moderate": (0.64, 0.76),
+        "vigorous": (0.77, 0.95)
+    }
+    
+    low_mult, high_mult = zones.get(intensity.lower(), zones["moderate"])
+    low = int(max_hr * low_mult)
+    high = int(max_hr * high_mult)
+    
+    return f"{low}-{high} bpm"
+
+@tool
+def calculate_bmi(weight_kg: float, height_cm: float) -> float:
+    """
+    Calculate Body Mass Index (BMI).
+    
+    Args:
+        weight_kg: Weight in kilograms
+        height_cm: Height in centimeters
+    """
+    height_m = height_cm / 100
+    bmi = weight_kg / (height_m ** 2)
+    return round(bmi, 2)
 
 @tool
 def search_food_database(query: str) -> str:

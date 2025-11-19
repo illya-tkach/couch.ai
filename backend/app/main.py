@@ -35,6 +35,7 @@ async def health_check():
 @app.websocket("/ws/chat")
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
+    logger.info(f"WebSocket connection established from {websocket.client.host}")
     try:
         while True:
             data = await websocket.receive_text()
@@ -77,11 +78,15 @@ async def websocket_endpoint(websocket: WebSocket):
                 "content": "Done"
             }))
             
-    except WebSocketDisconnect:
-        logger.info("Client disconnected")
+    except WebSocketDisconnect as e:
+        logger.info(f"Client disconnected: {e.code} - {e.reason}")
     except Exception as e:
-        logger.error(f"Error: {e}")
-        await websocket.send_text(json.dumps({
-            "type": "error",
-            "content": str(e)
-        }))
+        logger.error(f"WebSocket Error: {e}", exc_info=True)
+        try:
+            await websocket.send_text(json.dumps({
+                "type": "error",
+                "content": str(e)
+            }))
+        except Exception:
+            # Connection might be already closed
+            pass
