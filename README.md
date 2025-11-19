@@ -17,17 +17,17 @@ The application uses a **State Graph** to manage the flow of information. User r
 
 ```mermaid
 graph TD
-    User[User Input] --> DrScience[Dr. Science<br/>(Researcher)]
-    DrScience --> Coach[Coach Carter<br/>(Strategist)]
-    Coach --> Nutr[Nutritionist<br/>(Dietitian)]
-    Nutr --> Critic[The Critic<br/>(Reviewer)]
-    Critic -->|Approved| End[Final Response]
+    User["User Input"] --> DrScience["Dr. Science<br/>(Researcher)"]
+    DrScience --> Coach["Coach Carter<br/>(Strategist)"]
+    Coach --> Nutr["Nutritionist<br/>(Dietitian)"]
+    Nutr --> Critic["The Critic<br/>(Reviewer)"]
+    Critic -->|Approved| End["Final Response"]
     Critic -->|Rejected| Coach
     
     subgraph "Agent Tools"
-        DrScience -.-> RAG[Guidelines DB]
-        Coach -.-> Calc[Calculators]
-        Nutr -.-> FoodDB[Food Database]
+        DrScience -.-> RAG["Guidelines DB"]
+        Coach -.-> Calc["Calculators"]
+        Nutr -.-> FoodDB["Food Database"]
     end
 ```
 
