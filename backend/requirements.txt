@@ -20,5 +20,6 @@ pypdf
 # Additional utilities
 pydantic
 python-dotenv
+langchain-anthropic
 anthropic
 reportlab

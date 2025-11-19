@@ -11,8 +11,25 @@ The system is built using a modern Python stack designed for reliable agentic wo
 -   **LLM Integration**: [LangChain](https://www.langchain.com/) for interfacing with LLMs (Anthropic Claude 3 or OpenAI GPT-4).
 -   **RAG (Retrieval Augmented Generation)**: Used by the Researcher agent to access specific scientific guidelines.
 
-### System Flow
+### System Flow & Agent Workflow
+
 The application uses a **State Graph** to manage the flow of information. User requests enter the graph and are passed between nodes (agents) until a final, validated response is produced.
+
+```mermaid
+graph TD
+    User[User Input] --> DrScience[Dr. Science<br/>(Researcher)]
+    DrScience --> Coach[Coach Carter<br/>(Strategist)]
+    Coach --> Nutr[Nutritionist<br/>(Dietitian)]
+    Nutr --> Critic[The Critic<br/>(Reviewer)]
+    Critic -->|Approved| End[Final Response]
+    Critic -->|Rejected| Coach
+    
+    subgraph "Agent Tools"
+        DrScience -.-> RAG[Guidelines DB]
+        Coach -.-> Calc[Calculators]
+        Nutr -.-> FoodDB[Food Database]
+    end
+```
 
 ## Multi-Agent System
 
@@ -49,10 +66,11 @@ The core of the project is a team of four distinct agents, each with a specific 
 
 ### Prerequisites
 -   Python 3.10 or higher
+-   Node.js and npm (for Mobile App)
 -   `pip`
 -   An API Key for **Anthropic** (Recommended) or **OpenAI**.
 
-### Installation
+### Backend Installation
 
 1.  Clone the repository:
     ```bash
@@ -70,7 +88,7 @@ The core of the project is a team of four distinct agents, each with a specific 
     pip install -r requirements.txt
     ```
 
-### Configuration
+### Backend Configuration
 
 You need to set up your environment variables. You can export them directly in your shell:
 
@@ -82,18 +100,49 @@ export OPENAI_API_KEY="sk-..."
 
 Optionally, you can create a `.env` file in the `backend/app` directory.
 
-### Launching the Application
+### Launching the Backend
 
 Run the FastAPI server using `uvicorn`:
 
 ```bash
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
+
+*Note: Use `--host 0.0.0.0` so the mobile emulator/device can connect to it.*
 
 The server will start at `http://localhost:8000`.
 
+---
+
+### Mobile App Installation
+
+The mobile app is built with React Native and Expo.
+
+1.  Navigate to the mobile directory:
+    ```bash
+    cd ../mobile
+    ```
+
+2.  Install dependencies:
+    ```bash
+    npm install
+    ```
+
+3.  **Important**: Configure the Backend IP.
+    Open `mobile/App.js` and find the `SERVER_IP` constant. Change it to your computer's local IP address (e.g., `192.168.1.x`), not `localhost`.
+    ```javascript
+    const SERVER_IP = '192.168.1.50'; // Example
+    ```
+
+4.  Start the Expo server:
+    ```bash
+    npx expo start
+    ```
+    -   Press `a` to open in Android Emulator.
+    -   Press `i` to open in iOS Simulator.
+    -   Or scan the QR code with the Expo Go app on your physical device.
+
 ### Usage
 
--   **WebSocket API**: Connect to `ws://localhost:8000/ws/chat` to send messages and receive streamed agent responses.
+-   **WebSocket API**: Connect to `ws://<YOUR_IP>:8000/ws/chat` to send messages and receive streamed agent responses.
 -   **Health Check**: Visit `http://localhost:8000/health` to verify the server is running.
-
